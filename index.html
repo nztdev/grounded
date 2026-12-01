@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e0c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Grounded">
+  <meta name="description" content="Grounded — a 42-day, finite, self-observational process. No streaks. No judgement.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <title>Grounded — a 42-day process</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0e0e0c; --bg2:#151513; --bg3:#1c1c19; --bg4:#2a2a26;
+      --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.16);
+      --text:#e8e4dc; --muted:#9a968b; --faint:#7d7a70; --dimmed:#3a3a36;
+      --olive:#6b7c4a; --olive2:#8a9e60; --olive-bg:rgba(107,124,74,0.13);
+      --red:#8b3a3a; --red-bg:rgba(139,58,58,0.12); --red-text:#c87070;
+      --amber:#8b6a2a; --amber-bg:rgba(139,106,42,0.12); --amber-text:#c8a060;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{-webkit-text-size-adjust:100%;}
+    body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top);}
+    body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.015) 3px,rgba(0,0,0,0.015) 6px);pointer-events:none;z-index:9999;}
+    :focus-visible{outline:2px solid var(--olive2);outline-offset:2px;}
+    button{font:inherit;}
+
+    .top-nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;background:rgba(14,14,12,0.92);backdrop-filter:blur(10px);z-index:500;border-bottom:1px solid var(--border);}
+    .nav-brand{font-family:'Black Ops One',cursive;font-size:.95rem;color:var(--olive2);letter-spacing:2px;}
+    .debug-toggle{background:transparent;border:1px solid var(--dimmed);color:var(--faint);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;padding:4px 9px;border-radius:20px;cursor:pointer;display:none;}
+    .debug-toggle.active{border-color:var(--amber);color:var(--amber-text);}
+    body.dev .debug-toggle{display:block;}
+
+    .wrap{max-width:600px;margin:0 auto;padding:calc(84px + env(safe-area-inset-top)) 1.25rem calc(5rem + env(safe-area-inset-bottom));}
+
+    .progress-header{margin-bottom:2rem;display:none;}
+    .progress-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+    .progress-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+    .progress-pct{font-family:'Space Mono',monospace;font-size:12px;color:var(--olive2);}
+    .progress-track{width:100%;height:3px;background:var(--bg4);overflow:hidden;border-radius:2px;}
+    .progress-fill{height:100%;background:var(--olive);transition:width 1s ease;width:0%;}
+    .phase-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);margin-top:6px;letter-spacing:.1em;text-transform:uppercase;}
+
+    .view{display:none;animation:fadeIn .4s ease;}
+    .view.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+    .view-title{font-family:'Black Ops One',cursive;font-size:clamp(26px,6vw,40px);line-height:1.02;letter-spacing:.5px;margin-bottom:.75rem;}
+    .view-title.olive{color:var(--olive2);}
+    .view-sub{font-size:14px;color:var(--muted);line-height:1.6;font-weight:600;margin-bottom:1.25rem;}
+    .fine{font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);letter-spacing:.04em;line-height:1.7;}
+
+    .card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1rem;}
+    .card-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;display:block;}
+    details.card>summary{cursor:pointer;list-style:none;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center;}
+    details.card>summary::-webkit-details-marker{display:none;}
+    details.card>summary::after{content:'+';color:var(--faint);font-size:14px;}
+    details.card[open]>summary::after{content:'–';}
+    details.card[open]>summary{margin-bottom:.9rem;}
+
+    .contract-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem;}
+    .contract-list li{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:.7rem 1rem;border:1px solid var(--border);border-radius:6px;background:var(--bg2);}
+    .contract-list li span{color:var(--text);font-weight:700;}
+
+    .slider-group{margin-bottom:1.15rem;}
+    .slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;}
+    .slider-name{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+    .slider-val{font-family:'Space Mono',monospace;font-size:12px;color:var(--olive2);min-width:18px;text-align:right;}
+    input[type=range]{-webkit-appearance:none;appearance:none;width:100%;background:var(--bg4);height:4px;border-radius:2px;outline:none;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:22px;width:22px;background:var(--olive2);border-radius:50%;cursor:pointer;}
+    input[type=range]::-moz-range-thumb{height:22px;width:22px;background:var(--olive2);border:none;border-radius:50%;cursor:pointer;}
+
+    .btn-primary{width:100%;padding:1rem;background:var(--olive);color:#0e0e0c;font-family:'Black Ops One',cursive;font-size:14px;letter-spacing:.1em;border:none;border-radius:8px;cursor:pointer;transition:background .2s;}
+    .btn-primary:hover{background:var(--olive2);}
+    .btn-primary:disabled{opacity:.3;cursor:not-allowed;}
+    .btn-secondary{width:100%;padding:.85rem;background:transparent;color:var(--muted);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border2);border-radius:8px;cursor:pointer;transition:.2s;}
+    .btn-secondary:hover{border-color:var(--olive);color:var(--olive2);}
+    .btn-secondary:disabled{opacity:.35;cursor:not-allowed;}
+    .btn-danger{width:100%;padding:.85rem;background:var(--red-bg);color:var(--red-text);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--red);border-radius:8px;cursor:pointer;}
+    .btn-stack{display:flex;flex-direction:column;gap:8px;}
+    .btn-row{display:flex;gap:8px;}
+    .btn-row>*{flex:1;}
+    .link-btn{background:none;border:none;color:var(--muted);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;text-decoration:underline;cursor:pointer;padding:.4rem 0;}
+
+    .day-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;}
+    .day-number{font-family:'Black Ops One',cursive;font-size:38px;line-height:1;}
+    .day-number span{font-size:16px;color:var(--muted);font-family:'Space Mono',monospace;font-weight:400;}
+    .phase-tag{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.1em;text-transform:uppercase;}
+    .system-status{text-align:right;}
+    .status-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:3px;}
+    .status-val{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;}
+    .status-val.stable{color:var(--olive2);} .status-val.frozen{color:var(--amber-text);} .status-val.reduced{color:var(--red-text);}
+
+    .sys-msg{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);border-left:2px solid var(--border2);padding-left:.85rem;margin-bottom:1.25rem;line-height:1.65;letter-spacing:.03em;}
+    .sys-msg.alert{border-left-color:var(--amber);color:var(--amber-text);}
+    .notice{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:.85rem 1rem;margin-bottom:1.25rem;font-size:13px;line-height:1.6;font-weight:600;color:var(--text);}
+    .notice a{color:var(--olive2);}
+
+    .task-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem;}
+    .task-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:.85rem 1rem;display:flex;align-items:flex-start;gap:12px;}
+    .task-icon{font-family:'Space Mono',monospace;font-size:10px;color:var(--olive2);border:1px solid var(--olive);padding:3px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:1px;letter-spacing:.06em;}
+    .task-name{font-size:14px;font-weight:700;margin-bottom:2px;}
+    .task-detail{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);line-height:1.5;}
+
+    .log-chip-row{display:flex;gap:8px;margin-bottom:.9rem;}
+    .log-chip{flex:1;padding:.65rem .4rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;text-align:center;transition:.15s;}
+    .log-chip:hover{border-color:var(--border2);color:var(--text);}
+    .log-chip.on{background:var(--olive);color:#0e0e0c;border-color:var(--olive);}
+    .logged-box{background:var(--olive-bg);border:1px solid var(--olive);border-radius:10px;padding:1rem 1.1rem;margin-bottom:1rem;}
+    .logged-box.skipped{background:var(--bg2);border-color:var(--border2);}
+    .logged-title{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--olive2);margin-bottom:.3rem;}
+    .logged-box.skipped .logged-title{color:var(--muted);}
+
+    .avenue{border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin:1rem 0;}
+    .avenue.locked{opacity:.45;} .avenue.open{border-color:var(--olive);background:var(--olive-bg);}
+    .avenue-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem;}
+    .avenue-status{font-family:'Space Mono',monospace;font-size:11px;color:var(--faint);line-height:1.6;}
+    .avenue.open .avenue-status{color:var(--olive2);}
+
+    /* Record */
+    .rgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:.8rem;}
+    .rc{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:10px;border:1px solid var(--border);color:var(--faint);}
+    .rc.completed{background:var(--olive);border-color:var(--olive);color:#0e0e0c;font-weight:700;}
+    .rc.skipped{border-color:var(--red);color:var(--red-text);}
+    .rc.missed{border-style:dashed;border-color:var(--border2);color:var(--muted);}
+    .rc.entry{border-style:dotted;opacity:.6;}
+    .rc.upcoming{opacity:.4;}
+    .rc.today{border-color:var(--olive2);color:var(--olive2);box-shadow:0 0 0 1px var(--olive2) inset;}
+    .rc.now{outline:2px solid var(--olive2);outline-offset:1px;}
+    .legend{display:flex;flex-wrap:wrap;gap:10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:1rem;}
+    .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border2);}
+    .trend svg{width:100%;height:auto;display:block;}
+    .decision{border-left:2px solid var(--border2);padding:.15rem 0 .15rem .8rem;margin-bottom:.8rem;font-family:'Space Mono',monospace;font-size:11px;line-height:1.65;color:var(--muted);}
+    .decision b{color:var(--text);}
+    .decision .lv-normal{color:var(--olive2);} .decision .lv-frozen{color:var(--amber-text);} .decision .lv-reduced{color:var(--red-text);}
+
+    .time-row{display:flex;gap:8px;align-items:center;margin-bottom:.8rem;}
+    .time-row input{background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:12px;padding:.55rem .7rem;border-radius:8px;}
+    .key-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+    .key-input{flex:1;min-width:140px;background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:12px;padding:.6rem .85rem;border-radius:8px;outline:none;}
+    .key-btn{background:var(--olive);color:#0e0e0c;border:none;padding:.6rem 1rem;font-family:'Black Ops One',cursive;font-size:11px;letter-spacing:.08em;cursor:pointer;border-radius:8px;}
+    .key-status{font-family:'Space Mono',monospace;font-size:11px;margin-top:4px;display:none;}
+    .key-status.ok{color:var(--olive2);} .key-status.err{color:var(--red-text);}
+
+    .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem;}
+    .summary-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.85rem 1rem;}
+    .summary-card-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem;}
+    .summary-card-val{font-family:'Black Ops One',cursive;font-size:22px;color:var(--olive2);line-height:1;}
+    .summary-card-sub{font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);margin-top:4px;}
+    table.measures{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:11px;}
+    table.measures th{font-weight:400;color:var(--muted);text-align:right;padding:.3rem .2rem;font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+    table.measures th:first-child,table.measures td:first-child{text-align:left;}
+    table.measures td{padding:.45rem .2rem;border-top:1px solid var(--border);text-align:right;color:var(--text);}
+    table.measures td:first-child{color:var(--muted);}
+    .hdivider{width:100%;height:1px;background:var(--border);margin:1.5rem 0;}
+
+    /* overlays */
+    .overlay{position:fixed;inset:0;background:rgba(14,14,12,0.98);z-index:600;display:none;flex-direction:column;padding:calc(1.25rem + env(safe-area-inset-top)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom));overflow-y:auto;}
+    .overlay.open{display:flex;}
+    .overlay-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+    .overlay-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+    .overlay-close{background:transparent;border:1px solid var(--border2);color:var(--muted);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;padding:6px 13px;border-radius:20px;cursor:pointer;}
+    .terminal-line{font-family:'Space Mono',monospace;font-size:11px;color:var(--faint);margin-bottom:4px;}
+    .ai-response-text{font-size:16px;line-height:1.75;font-weight:600;margin-top:1.5rem;white-space:pre-wrap;}
+    .run{max-width:560px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;}
+    .run-step-count{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+    .run-name{font-family:'Black Ops One',cursive;font-size:26px;margin:.4rem 0 .5rem;}
+    .run-detail{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:1.5rem;}
+    .run-time{font-family:'Black Ops One',cursive;font-size:68px;text-align:center;letter-spacing:2px;margin:1rem 0;font-variant-numeric:tabular-nums;}
+    .pacer-wrap{display:flex;flex-direction:column;align-items:center;margin:.5rem 0 1rem;}
+    .pacer{width:130px;height:130px;border-radius:50%;border:2px solid var(--olive2);background:var(--olive-bg);transform:scale(1);}
+    .pacer-label{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.3em;color:var(--olive2);margin-top:1rem;min-height:1.2em;}
+    .run-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:1rem;}
+    .run-dots{display:flex;gap:5px;margin:1rem 0;}
+    .run-dots i{flex:1;height:3px;border-radius:2px;background:var(--bg4);}
+    .run-dots i.done{background:var(--olive);} .run-dots i.skip{background:var(--red);} .run-dots i.cur{background:var(--text);}
+    @media (prefers-reduced-motion:reduce){.pacer{transition:none!important;}.view{animation:none;}}
+
+    .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--bg4);color:var(--text);font-family:'Space Mono',monospace;font-size:11px;padding:.65rem 1rem;border-radius:8px;border:1px solid var(--border2);opacity:0;pointer-events:none;transition:.25s;z-index:900;max-width:90vw;text-align:center;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    .debug-panel{display:none;background:var(--amber-bg);border:1px solid var(--amber);border-radius:10px;padding:1rem 1.1rem;margin-bottom:1.25rem;}
+    .debug-panel.open{display:block;}
+    .debug-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-text);margin-bottom:.75rem;}
+    .debug-row{display:flex;flex-wrap:wrap;gap:6px;}
+    .debug-btn{background:transparent;border:1px solid var(--amber);color:var(--amber-text);font-family:'Space Mono',monospace;font-size:10px;padding:.45rem .7rem;border-radius:6px;cursor:pointer;}
+
+    @media (max-width:420px){.wrap{padding-left:.9rem;padding-right:.9rem;}.summary-grid{grid-template-columns:1fr;}.day-number{font-size:30px;}.run-time{font-size:56px;}}
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <span class="nav-brand">GROUNDED</span>
+  <button class="debug-toggle" id="debug-toggle" onclick="toggleDebug()">DEV</button>
+</nav>
+
+<div class="wrap">
+  <div class="progress-header" id="progress-header">
+    <div class="progress-meta"><span class="progress-label">Process progress</span><span class="progress-pct" id="progress-pct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="phase-label" id="phase-label">Phase 0 — Entry</div>
+  </div>
+
+  <div class="debug-panel" id="debug-panel">
+    <div class="debug-title">Dev — state manipulation</div>
+    <div class="debug-row">
+      <button class="debug-btn" onclick="debugShift(1)">+ 1 day</button>
+      <button class="debug-btn" onclick="debugShift(7)">+ 7 days</button>
+      <button class="debug-btn" onclick="debugGoDay(3)">→ day 3</button>
+      <button class="debug-btn" onclick="debugGoDay(11)">→ day 11</button>
+      <button class="debug-btn" onclick="debugGoDay(25)">→ day 25</button>
+      <button class="debug-btn" onclick="debugGoDay(43)">→ finish</button>
+      <button class="debug-btn" onclick="debugLapse()">Sim lapse</button>
+      <button class="debug-btn" onclick="debugFill()">Fill perfect</button>
+    </div>
+  </div>
+
+  <!-- ORIENTATION -->
+  <div class="view active" id="view-orientation">
+    <div class="view-title">THE<br>CONTRACT.</div>
+    <p class="view-sub">Grounded is a behavior-driven process. Not a habit tracker. A time-bound process designed for completion and exit.</p>
+    <p class="fine" style="margin-bottom:1.1rem">No motivational messaging. No streaks. No social features.<br>It reports what happened. You decide what it means.</p>
+
+    <ul class="contract-list">
+      <li><span>Duration:</span> 42 calendar days</li>
+      <li><span>Structure:</span> 4 phases, daily execution</li>
+      <li><span>Commitment:</span> a session per day, logged</li>
+      <li><span>Nature:</span> finite process — ends at day 42</li>
+      <li><span>Scope:</span> self-observational, not therapeutic</li>
+    </ul>
+
+    <div class="card">
+      <span class="card-label">Your data</span>
+      <p class="fine">Everything stays on this device. Nothing is sent anywhere unless you tap “Interpret data”, which sends a numeric summary of your log (no free text) to Google's Gemini service using your own key. Export a backup any time.</p>
+    </div>
+
+    <div class="card">
+      <span class="card-label">Gemini API key — optional, for data interpretation</span>
+      <div class="key-row">
+        <input type="password" class="key-input" id="api-key-input" placeholder="Paste Gemini key…" autocomplete="off" aria-label="Gemini API key">
+        <button class="key-btn" onclick="saveKey()">SAVE</button>
+      </div>
+      <div class="key-status" id="key-status"></div>
+      <p class="fine">Stored in your browser only. Free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--muted)">aistudio.google.com</a>. The process works fully without one.</p>
+    </div>
+
+    <div class="card" id="install-card" style="display:none">
+      <span class="card-label">Keep it on your home screen</span>
+      <p class="fine" id="install-text"></p>
+      <button class="btn-secondary" id="install-btn" style="display:none;margin-top:.7rem" onclick="installApp()">Install</button>
+    </div>
+
+    <button class="btn-primary" onclick="acceptContract()">ACCEPT CONDITIONS →</button>
+    <div class="hdivider"></div>
+    <div class="btn-stack">
+      <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Restore from a backup file</button>
+    </div>
+    <p class="fine" style="margin-top:1.5rem">Self-observational tool. Not medical advice, diagnosis or therapy.</p>
+  </div>
+
+  <!-- BASELINE -->
+  <div class="view" id="view-baseline">
+    <div class="view-title olive">BASELINE<br>ASSESSMENT.</div>
+    <p class="view-sub">Reference only. Not used for classification. You will re-rate these same five measures on day 21 and day 42, so you can compare for yourself.</p>
+    <div class="card"><span class="card-label">Current state — 1 (low) to 10 (high)</span><div id="baseline-sliders"></div></div>
+    <button class="btn-primary" onclick="saveBaseline()">RECORD BASELINE →</button>
+  </div>
+
+  <!-- DAILY -->
+  <div class="view" id="view-daily">
+    <div class="day-header">
+      <div>
+        <div class="day-number">DAY <span id="day-num">01</span></div>
+        <div class="phase-tag" id="phase-tag"></div>
+      </div>
+      <div class="system-status"><span class="status-label">System status</span><span class="status-val stable" id="status-val">● STABLE</span></div>
+    </div>
+
+    <div class="sys-msg" id="sys-msg"></div>
+    <div id="care-note"></div>
+    <div id="checkpoint-area"></div>
+    <div class="task-list" id="task-list"></div>
+    <div id="action-area"></div>
+
+    <button class="btn-secondary" id="interpret-btn" onclick="openAI()" style="margin:.5rem 0 .75rem">Interpret data →</button>
+    <div class="avenue locked" id="avenue"></div>
+
+    <details class="card" id="record-card"><summary>Record</summary><div id="record-body"></div></details>
+    <details class="card" id="decisions-card"><summary>System decisions</summary><div id="decisions-body"></div></details>
+    <details class="card" id="data-card"><summary>Data &amp; reminders</summary>
+      <div id="data-body">
+        <span class="card-label">Daily reminders</span>
+        <p class="fine" style="margin-bottom:.7rem">Downloads a calendar file with one reminder per day for all 42 days. Open it with your calendar app.</p>
+        <div class="time-row"><input type="time" id="reminder-time" value="18:00" aria-label="Reminder time" onchange="saveReminderTime()"><button class="btn-secondary" onclick="downloadReminders()">Download reminders (.ics)</button></div>
+        <div class="hdivider" style="margin:1rem 0"></div>
+        <span class="card-label">Backup</span>
+        <div class="btn-stack">
+          <button class="btn-secondary" onclick="exportData()">Export data (JSON)</button>
+          <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Import data</button>
+          <button class="btn-danger" onclick="purgeData()">Delete all data</button>
+        </div>
+      </div>
+    </details>
+    <p class="fine" style="margin-top:1.25rem">Self-observational tool. Not medical advice, diagnosis or therapy.</p>
+  </div>
+
+  <!-- EXIT -->
+  <div class="view" id="view-exit">
+    <div class="view-title">PROCESS<br>COMPLETE.</div>
+    <p class="view-sub">The 42 days are over. Below is the record, as recorded. What it means is yours to decide.</p>
+    <div id="exit-checkpoint"></div>
+    <div class="summary-grid" id="summary-grid"></div>
+    <div class="card"><span class="card-label">Measures over time (1–10)</span><div id="measures-body"></div></div>
+    <div class="hdivider"></div>
+    <div class="btn-stack">
+      <button class="btn-secondary" onclick="downloadSummary()">Download summary (text)</button>
+      <button class="btn-secondary" onclick="exportData()">Export data (JSON)</button>
+      <button class="btn-danger" onclick="purgeData()">Delete all data</button>
+    </div>
+    <p class="fine" style="margin-top:1.5rem">Self-observational tool. Not medical advice, diagnosis or therapy.</p>
+  </div>
+</div>
+
+<input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importFile(this)">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- AI OVERLAY -->
+<div class="overlay" id="ai-overlay" role="dialog" aria-modal="true" aria-label="Data interpretation">
+  <div class="overlay-header"><span class="overlay-title">Data interpretation</span><button class="overlay-close" onclick="closeAI()">CLOSE</button></div>
+  <div class="terminal-line">&gt; grounded.interpret_log()</div>
+  <div class="terminal-line" id="ai-status-line">&gt; status: awaiting…</div>
+  <div class="ai-response-text" id="ai-response"></div>
+</div>
+
+<!-- SESSION RUNNER -->
+<div class="overlay" id="run-overlay" role="dialog" aria-modal="true" aria-label="Guided session">
+  <div class="overlay-header"><span class="overlay-title">Session</span><button class="overlay-close" onclick="closeRun(true)">END</button></div>
+  <div class="run" id="run-body"></div>
+</div>
+
+<script src="grounded-engine.js"></script>
+<script>
+(function(){ if (/(^|[?&#])dev\b/.test(location.search + location.hash)) document.body.classList.add('dev'); })();
+
+const E = GroundedEngine;
+const KEY_STATE = 'grounded_state_v2', KEY_API = 'grounded_gemini_key';
+const $ = id => document.getElementById(id);
+const today = () => window.GROUNDED_TODAY || E.localISO();
+const pad2 = n => String(n).padStart(2, '0');
+let storageOK = true;
+let apiKey = safeGet(KEY_API) || '';
+let S = loadState();
+let lastRenderDay = null, manualComp = null, deferredInstall = null;
+
+// ── storage ───────────────────────────────────────────────
+function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ storageOK = false; return null; } }
+function safeSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ storageOK = false; return false; } }
+function loadState(){ try { return E.normalizeState(JSON.parse(safeGet(KEY_STATE) || 'null')).state; } catch(e){ return E.defaultState(); } }
+function save(){ if (!safeSet(KEY_STATE, JSON.stringify(S))) toast('Storage is unavailable — export your data to keep it.'); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'), 3200); }
+function download(name, mime, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+// ── context ───────────────────────────────────────────────
+function ctx(){ const cd = Math.max(1, E.calendarDay(S.startDate, today())); return { cd, day: Math.min(cd, E.TOTAL_DAYS), tl: E.buildTimeline(S, cd) }; }
+function avenueState(day){
+  const a = S.avenue2, cooldownOk = a.last === null || (day - a.last >= 14);
+  return { eligible: day >= 21 && a.used < 2, cooldownOk, daysLeft: a.last === null ? 0 : Math.max(0, 14 - (day - a.last)), remaining: 2 - a.used };
+}
+
+// ── routing ───────────────────────────────────────────────
+function showView(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  $('view-' + id).classList.add('active');
+  $('progress-header').style.display = ['baseline','daily','exit'].includes(id) ? 'block' : 'none';
+}
+function render(){
+  if (!S.startDate){
+    if (S.view === 'baseline'){ showView('baseline'); renderBaselineSliders(); } else showView('orientation');
+    updateProgress(0, 'Phase 0 — Entry'); return;
+  }
+  const c = ctx(); lastRenderDay = c.cd;
+  if (c.tl.complete){ showView('exit'); renderExit(c); }
+  else { showView('daily'); renderDaily(c); }
+}
+function updateProgress(day, phaseName){
+  const pct = Math.min(100, Math.round(day / E.TOTAL_DAYS * 100));
+  $('progress-fill').style.width = pct + '%'; $('progress-pct').textContent = pct + '%'; $('phase-label').textContent = phaseName;
+}
+function checkDayRollover(){
+  if (S.startDate && !$('run-overlay').classList.contains('open') && ctx().cd !== lastRenderDay) render();
+}
+
+// ── orientation / baseline ────────────────────────────────
+function acceptContract(){
+  S.view = 'baseline'; save(); render();
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+}
+function slider(id, label, val, extra){
+  return `<div class="slider-group"><div class="slider-label"><span class="slider-name">${label}</span><span class="slider-val" id="${id}-v">${val}</span></div>
+    <input type="range" id="${id}" min="1" max="10" value="${val}" aria-label="${label}" oninput="document.getElementById('${id}-v').textContent=this.value;${extra||''}"></div>`;
+}
+function renderBaselineSliders(){ $('baseline-sliders').innerHTML = E.BASELINE_METRICS.map(m => slider('bs-' + m.id, m.label, 5)).join(''); }
+function readMetrics(prefix){ const o = {}; E.BASELINE_METRICS.forEach(m => { o[m.id] = parseInt($(prefix + m.id).value, 10); }); return o; }
+function saveBaseline(){ S.baseline = readMetrics('bs-'); S.startDate = today(); S.view = 'daily'; save(); render(); }
+
+// ── daily view ────────────────────────────────────────────
+function renderDaily(c){
+  const { day, tl } = c, p = tl.protocol, entry = day <= 2;
+  const av = avenueState(day), avEligibleNow = av.eligible && av.cooldownOk;
+  $('day-num').textContent = pad2(day);
+  $('phase-tag').textContent = p.phaseName + (tl.ptr !== day ? ' · stage ' + tl.ptr : '');
+  const st = $('status-val');
+  st.textContent = '● ' + E.LEVEL_LABEL[tl.level].toUpperCase();
+  st.className = 'status-val ' + ({ normal: 'stable', frozen: 'frozen', reduced: 'reduced' })[tl.level];
+  const msg = $('sys-msg');
+  msg.textContent = E.systemMessage({ cd: day, protocol: p, level: tl.level, ptr: tl.ptr, missedRun: tl.missedRun, avenueEligible: avEligibleNow });
+  msg.className = 'sys-msg' + (tl.missedRun >= 2 ? ' alert' : '');
+  $('care-note').innerHTML = E.lowPostNote(S.logs) ? `<div class="notice">Your last three post-session ratings were 2 or lower. This tool only records — it can't offer support. If things feel heavy, consider talking with someone you trust or a health professional. Directories of local helplines: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.</div>` : '';
+  renderCheckpoint(day);
+
+  const tasks = E.taskList(p);
+  $('task-list').innerHTML = tasks.length ? tasks.map(t => `<div class="task-item"><span class="task-icon">${t.tag}</span><div><div class="task-name">${t.name}</div><div class="task-detail">${t.detail}</div></div></div>`).join('')
+    : '<div class="sys-msg">Baseline phase — no tasks assigned. The process begins on day 3.</div>';
+
+  renderAction(c, entry);
+  renderAvenue(day, av);
+  renderRecord(c); renderDecisions(tl);
+  $('reminder-time').value = S.reminderTime;
+  $('interpret-btn').style.display = S.logs.length ? 'block' : 'none';
+  updateProgress(day, p.phaseName);
+}
+
+function renderAction(c, entry){
+  const el = $('action-area'), log = c.tl.days[c.day - 1].log;
+  if (entry){ el.innerHTML = ''; return; }
+  if (log){
+    el.innerHTML = `<div class="logged-box ${log.completed ? '' : 'skipped'}"><div class="logged-title">${log.completed ? 'Session logged — completed' : 'Session logged — skipped'}</div>
+      <div class="task-detail">Effort ${log.effort ?? '—'} · before ${log.pre ?? '—'} → after ${log.post ?? '—'}${log.steps ? ' · ' + log.steps.done + '/' + log.steps.total + ' steps' : ''}</div></div>
+      <button class="link-btn" onclick="amendToday()">Amend today's entry</button>`;
+    return;
+  }
+  manualComp = null;
+  el.innerHTML = `<button class="btn-primary" onclick="startRun()">START SESSION →</button>
+    <details class="card" style="margin-top:.8rem"><summary>Log without the guided session</summary>
+      ${slider('m-pre', 'Before the session', 5)}${slider('m-effort', 'Effort level', 5)}${slider('m-post', 'After the session', 5)}
+      <div class="log-chip-row"><div class="log-chip" id="chip-yes" role="button" tabindex="0" onclick="selectCompletion(true)">Completed</div><div class="log-chip" id="chip-skip" role="button" tabindex="0" onclick="selectCompletion(false)">Skipped</div></div>
+      <button class="btn-secondary" id="log-btn" onclick="logManual()" disabled>Log session</button></details>`;
+}
+function selectCompletion(v){ manualComp = v; $('chip-yes').classList.toggle('on', v === true); $('chip-skip').classList.toggle('on', v === false); $('log-btn').disabled = false; }
+function commitLog(e){
+  const c = ctx(); if (c.cd > E.TOTAL_DAYS) return;
+  S.logs = S.logs.filter(l => l.day !== c.day);
+  S.logs.push(Object.assign({ day: c.day, date: today(), ts: Date.now() }, e));
+  S.logs.sort((a, b) => a.day - b.day); save(); render();
+}
+function logManual(){
+  if (manualComp === null) return;
+  commitLog({ completed: manualComp, effort: +$('m-effort').value, pre: +$('m-pre').value, post: +$('m-post').value, manual: true });
+}
+function amendToday(){ const c = ctx(); S.logs = S.logs.filter(l => l.day !== c.day); save(); render(); }
+
+// ── checkpoints ───────────────────────────────────────────
+function renderCheckpoint(day){
+  const el = $('checkpoint-area'), k = (day >= 21 && !S.checkpoints['21']) ? 21 : (day >= 42 && !S.checkpoints['42']) ? 42 : null;
+  el.innerHTML = k ? checkpointCard(k) : '';
+}
+function checkpointCard(k){
+  return `<div class="card"><span class="card-label">Checkpoint — day ${k}</span>
+    <p class="fine" style="margin-bottom:.9rem">Re-rate the same five measures you rated at baseline, as you are now. This is just for you to compare.</p>
+    ${E.BASELINE_METRICS.map(m => slider('ck' + k + '-' + m.id, m.label, 5)).join('')}
+    <button class="btn-primary" onclick="saveCheckpoint(${k})">RECORD CHECKPOINT →</button></div>`;
+}
+function saveCheckpoint(k){ S.checkpoints[String(k)] = { date: today(), values: readMetrics('ck' + k + '-') }; save(); render(); toast('Checkpoint recorded.'); }
+
+// ── Avenue 2: structured review export ────────────────────
+function renderAvenue(day, av){
+  const el = $('avenue');
+  let status, btn = '';
+  if (S.avenue2.used >= 2){ status = 'STATUS: LIMIT REACHED — 2 OF 2 USED'; el.className = 'avenue'; }
+  else if (day < 21){ status = 'STATUS: LOCKED — AVAILABLE FROM DAY 21'; el.className = 'avenue locked'; }
+  else if (!av.cooldownOk){ status = 'STATUS: ELIGIBLE — NEXT IN ' + av.daysLeft + ' DAY' + (av.daysLeft !== 1 ? 'S' : ''); el.className = 'avenue'; }
+  else { status = 'STATUS: AVAILABLE — ' + av.remaining + ' REMAINING'; el.className = 'avenue open';
+    btn = '<button class="btn-secondary" style="margin-top:.7rem" onclick="requestReview()">Generate review summary</button>'; }
+  el.innerHTML = `<div class="avenue-title">Avenue 2 — Structured review export</div><div class="avenue-status">${status}</div>
+    <p class="fine" style="margin-top:.5rem">A plain-text summary of your record that you can share with someone you trust or a professional, if you choose to. Maximum 2, at least 14 days apart.</p>${btn}`;
+}
+function requestReview(){
+  const c = ctx();
+  download('grounded_review_day' + pad2(c.day) + '.txt', 'text/plain', E.buildReviewText(S, c.tl, today()));
+  S.avenue2.used++; S.avenue2.last = c.day; S.avenue2.requests.push({ day: c.day, date: today() });
+  save(); render(); toast('Review summary downloaded.');
+}
+function downloadSummary(){ const c = ctx(); download('grounded_summary.txt', 'text/plain', E.buildReviewText(S, c.tl, today())); }
+
+// ── record, trends, decisions ─────────────────────────────
+function renderRecord(c){
+  const labels = { completed: 'completed', skipped: 'skipped', missed: 'not logged', entry: 'entry day', today: 'today', upcoming: 'upcoming' };
+  const cells = c.tl.days.map(d => `<div class="rc ${d.status}${d.day === c.day ? ' now' : ''}" title="Day ${d.day} — ${labels[d.status]}">${d.day}</div>`).join('');
+  const pts = k => S.logs.filter(l => l[k] != null).map(l => ({ x: 10 + (l.day - 1) / 41 * 280, y: 70 - (l[k] - 1) / 9 * 60 }));
+  const line = (a, col, dash) => a.length < 2 ? '' : `<polyline fill="none" stroke="${col}" stroke-width="1.6" ${dash ? 'stroke-dasharray="3 3"' : ''} points="${a.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}"/>`;
+  const dots = (a, col) => a.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.2" fill="${col}"/>`).join('');
+  const eff = pts('effort'), pre = pts('pre'), post = pts('post');
+  const trend = S.logs.length ? `<div class="trend"><span class="card-label" style="margin-top:.4rem">Self-ratings over the 42 days (1–10)</span>
+    <svg viewBox="0 0 300 80" role="img" aria-label="Effort, before and after ratings over time"><line x1="10" y1="10" x2="290" y2="10" stroke="rgba(255,255,255,.06)"/><line x1="10" y1="40" x2="290" y2="40" stroke="rgba(255,255,255,.06)"/><line x1="10" y1="70" x2="290" y2="70" stroke="rgba(255,255,255,.06)"/>
+    ${line(pre, '#7d7a70', true)}${line(eff, '#8a9e60')}${line(post, '#e8e4dc')}${dots(pre, '#7d7a70')}${dots(eff, '#8a9e60')}${dots(post, '#e8e4dc')}</svg>
+    <div class="legend"><span><i style="background:#8a9e60"></i>effort</span><span><i style="background:#7d7a70"></i>before</span><span><i style="background:#e8e4dc"></i>after</span></div></div>` : '';
+  $('record-body').innerHTML = `<div class="rgrid">${cells}</div>
+    <div class="legend"><span><i style="background:var(--olive)"></i>completed</span><span><i style="border-color:var(--red)"></i>skipped</span><span><i style="border-style:dashed"></i>not logged</span><span><i style="border-style:dotted"></i>entry</span></div>${trend}`;
+}
+function renderDecisions(tl){
+  $('decisions-body').innerHTML = tl.evaluations.length
+    ? tl.evaluations.slice().reverse().map(e => `<div class="decision"><b>Day ${e.day}</b> · days ${e.windowStart}–${e.windowEnd} · ${e.completed}/${e.counted} completed<br><span class="lv-${e.level}">${E.LEVEL_LABEL[e.level].toUpperCase()}</span> — ${e.reason}${e.pending ? '<br>Applies from the next day.' : ''}</div>`).join('')
+    : '<p class="fine">No evaluations yet. The first runs when day 9 has closed. Each one looks at the previous seven days and decides whether the duration is held or reduced — and shows its reasoning here.</p>';
+}
+
+// ── exit ──────────────────────────────────────────────────
+function renderExit(c){
+  const sm = E.summarize(S, c.tl);
+  const shift = sm.avgShift === null ? '—' : (sm.avgShift > 0 ? '+' : '') + sm.avgShift;
+  const card = (l, v, s) => `<div class="summary-card"><div class="summary-card-label">${l}</div><div class="summary-card-val">${v}</div><div class="summary-card-sub">${s}</div></div>`;
+  $('summary-grid').innerHTML = card('Consistency', sm.consistency + '%', sm.completed + ' of ' + sm.counted + ' days')
+    + card('Protocol stage reached', sm.stage, 'of 42')
+    + card('Average effort', sm.avgEffort ?? '—', 'out of 10')
+    + card('Average shift', shift, 'after minus before (n=' + sm.shiftN + ')')
+    + card('Review exports', S.avenue2.used, 'of 2')
+    + card('Final status', `<span style="font-size:15px">${E.LEVEL_LABEL[sm.level].toUpperCase()}</span>`, 'system');
+  const v = (k, id) => { const o = k === 'b' ? S.baseline : S.checkpoints[k] && S.checkpoints[k].values; return o ? o[id] : '—'; };
+  const diff = id => (S.baseline && S.checkpoints['42']) ? (S.checkpoints['42'].values[id] - S.baseline[id]) : null;
+  $('measures-body').innerHTML = `<table class="measures"><tr><th></th><th>Base</th><th>Day 21</th><th>Day 42</th><th>Change</th></tr>
+    ${E.BASELINE_METRICS.map(m => { const d = diff(m.id); return `<tr><td>${m.label}</td><td>${v('b', m.id)}</td><td>${v('21', m.id)}</td><td>${v('42', m.id)}</td><td>${d === null ? '—' : (d > 0 ? '+' : '') + d}</td></tr>`; }).join('')}</table>`;
+  $('exit-checkpoint').innerHTML = S.checkpoints['42'] ? '' : checkpointCard(42);
+  updateProgress(E.TOTAL_DAYS, 'Process complete');
+}
+
+// ── backup / restore / purge / reminders ──────────────────
+function exportData(){ download('grounded_export_' + today() + '.json', 'application/json', JSON.stringify({ system: 'Grounded', version: 2, exportedAt: new Date().toISOString(), state: S }, null, 2)); }
+function importFile(input){
+  const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const res = E.parseImport(String(r.result));
+    if (!res.ok){ toast(res.error); return; }
+    const n = res.state.logs.length;
+    if (!confirm('Restore ' + n + ' logged day' + (n === 1 ? '' : 's') + (res.state.startDate ? ' (start ' + res.state.startDate + ')' : '') + '? This replaces the data currently on this device.' + (res.notes.length ? '\n\n' + res.notes.join('\n') : ''))) return;
+    S = res.state; save(); render(); toast('Data restored.');
+  };
+  r.onerror = () => toast('Could not read that file.');
+  r.readAsText(f);
+}
+function purgeData(){
+  if (!confirm('Permanent deletion. All Grounded data on this device — including the saved API key — will be erased. Export a backup first if you may want it. Continue?')) return;
+  try { localStorage.removeItem(KEY_STATE); localStorage.removeItem(KEY_API); } catch(e){}
+  location.reload();
+}
+function saveReminderTime(){ const v = $('reminder-time').value; if (/^\d{2}:\d{2}$/.test(v)){ S.reminderTime = v; save(); } }
+function downloadReminders(){
+  if (!S.startDate){ toast('Reminders need a start date.'); return; }
+  saveReminderTime(); download('grounded_reminders.ics', 'text/calendar', E.buildICS(S.startDate, S.reminderTime));
+  toast('Reminders downloaded — open the file to add them.');
+}
+
+// ── API key + AI interpretation ───────────────────────────
+function saveKey(){
+  const v = $('api-key-input').value.trim();
+  if (v.length < 10){ showKeyStatus('That key looks too short.', false); return; }
+  apiKey = v; safeSet(KEY_API, apiKey); showKeyStatus('Key saved.', true);
+}
+function showKeyStatus(m, ok){ const el = $('key-status'); el.style.display = 'block'; el.textContent = m; el.className = 'key-status ' + (ok ? 'ok' : 'err'); }
+function openAI(){ $('ai-overlay').classList.add('open'); $('ai-response').textContent = ''; $('ai-status-line').textContent = '> status: receiving…'; callGemini(); }
+function closeAI(){ $('ai-overlay').classList.remove('open'); }
+function buildPrompt(c){
+  const sm = E.summarize(S, c.tl), last14 = S.logs.slice(-14), avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : 'N/A';
+  const recent = c.tl.evaluations.slice(-2).map(e => `day ${e.day}: ${E.LEVEL_LABEL[e.level]} (${e.reason})`).join('; ') || 'none yet';
+  const last7 = c.tl.days.filter(d => d.day > c.day - 7 && d.day <= c.day && d.status === 'completed').length;
+  return `You are the data interpreter for Grounded, a 42-day behavioral stability process. Your role is to observe and report on user data — not to encourage, reassure, diagnose, or interpret emotional states. You are a system auditor, not a coach. The user decides what the data means.
+
+Rules:
+- Neutral tone only. Report data as data.
+- No motivational language. No emotional interpretation. No judgement of "good" or "bad".
+- No recommendations beyond noting the system's own load decisions.
+- Present tense observations.
+
+User data:
+- Calendar day: ${c.day} of 42; protocol stage ${c.tl.ptr}; ${c.tl.protocol.phaseName}
+- System status: ${E.LEVEL_LABEL[c.tl.level]}
+- Consistency: ${sm.consistency}% (${sm.completed} of ${sm.counted} closed days completed; ${sm.skipped} skipped, ${sm.missed} not logged)
+- Completed in the last 7 days: ${last7}
+- Consecutive days without a completed session: ${c.tl.missedRun}
+- Average effort (last 14 logs): ${avg(last14.filter(l => l.effort != null).map(l => l.effort))}/10
+- Average before-session rating (last 14 logs): ${avg(last14.filter(l => l.pre != null).map(l => l.pre))}/10
+- Average after-session rating (last 14 logs): ${avg(last14.filter(l => l.post != null).map(l => l.post))}/10
+- Average shift (after minus before, all logs): ${sm.avgShift ?? 'N/A'}
+- Recent system decisions: ${recent}
+- Review exports used: ${S.avenue2.used} of 2
+
+Provide a data interpretation in 3-4 sentences. State what the numbers show, note any patterns, and state the current system status. Do not add anything else.`;
+}
+async function callGemini(){
+  const c = ctx();
+  if (!apiKey){ $('ai-status-line').textContent = '> status: no api key found'; $('ai-response').textContent = 'No API key configured. Add a Gemini key on the orientation screen (or restore a backup that includes one) to enable interpretation.'; return; }
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: buildPrompt(c) }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 3072, thinkingConfig: { thinkingLevel: 'low' } } })
+    });
+    if (!res.ok){ const err = await res.json().catch(() => ({})); throw new Error((err.error && err.error.message) || 'HTTP ' + res.status); }
+    const data = await res.json(), cand = data.candidates && data.candidates[0];
+    const text = cand && cand.content && cand.content.parts ? cand.content.parts.map(p => p.text || '').join('').trim() : '';
+    if (!text) throw new Error('empty response');
+    $('ai-status-line').textContent = '> status: complete'; $('ai-response').textContent = text;
+  } catch(e){ $('ai-status-line').textContent = '> status: error'; $('ai-response').textContent = 'Interpretation failed: ' + e.message; }
+}
+
+// ── guided session runner ─────────────────────────────────
+let run = null, wakeLock = null;
+const fmtTime = s => pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+async function requestWakeLock(){ try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e){} }
+function releaseWakeLock(){ try { wakeLock && wakeLock.release(); } catch(e){} wakeLock = null; }
+function startRun(){
+  const c = ctx(), tasks = E.taskList(c.tl.protocol); if (!tasks.length) return;
+  run = { tasks, i: -1, screen: 'pre', pre: 5, post: 5, effort: 5, results: [], total: 0, remaining: 0, endAt: 0, running: false, timer: null, count: true, phase: null };
+  $('run-overlay').classList.add('open'); requestWakeLock(); runRender();
+}
+function runRender(){
+  const el = $('run-body'), r = run; if (!r) return;
+  const dots = r.tasks.map((t, i) => { const res = r.results[i]; return `<i class="${res ? (res.done ? 'done' : 'skip') : (i === r.i ? 'cur' : '')}"></i>`; }).join('');
+  if (r.screen === 'pre'){
+    el.innerHTML = `<div class="run-step-count">Before you begin</div><div class="run-name">How are you right now?</div>
+      <div class="run-detail">${r.tasks.length} step${r.tasks.length > 1 ? 's' : ''} today. Rate how you feel before you start — it is only a reference point for you.</div>
+      ${slider('run-pre', 'Before the session', r.pre, 'run.pre=+this.value')}
+      <div class="run-actions"><button class="btn-primary" onclick="runBegin()">BEGIN →</button></div>`;
+  } else if (r.screen === 'step'){
+    const t = r.tasks[r.i], timed = t.minutes !== null;
+    el.innerHTML = `<div class="run-step-count">Step ${r.i + 1} of ${r.tasks.length}</div><div class="run-dots">${dots}</div>
+      <div class="run-name">${t.name}</div><div class="run-detail">${t.detail}</div>
+      ${t.key === 'breath' ? '<div class="pacer-wrap"><div class="pacer" id="pacer"></div><div class="pacer-label" id="pacer-label"></div></div>' : ''}
+      ${timed ? `<div class="run-time" id="run-time">${fmtTime(r.remaining)}</div>` : ''}
+      <div class="run-actions">
+        ${timed ? `<button class="btn-primary" id="run-toggle" onclick="runToggle()">${r.running ? 'PAUSE' : (r.remaining < r.total ? 'RESUME' : 'START')}</button>
+        <div class="btn-row"><button class="btn-secondary" onclick="runFinishStep(true)">Done early</button><button class="btn-secondary" onclick="runFinishStep(false)">Skip step</button></div>`
+        : `<button class="btn-primary" onclick="runFinishStep(true)">DONE</button><button class="btn-secondary" onclick="runFinishStep(false)">Skip step</button>`}
+      </div>`;
+  } else {
+    const done = r.results.filter(x => x.done).length;
+    el.innerHTML = `<div class="run-step-count">Finished</div><div class="run-dots">${dots}</div>
+      <div class="run-name">${done} of ${r.tasks.length} steps done</div><div class="run-detail">Rate how you feel now and how much effort it took. You decide whether this counts as completed.</div>
+      ${slider('run-post', 'After the session', r.post, 'run.post=+this.value')}${slider('run-effort', 'Effort level', r.effort, 'run.effort=+this.value')}
+      <div class="log-chip-row"><div class="log-chip ${r.count ? 'on' : ''}" id="rc-yes" role="button" tabindex="0" onclick="runCount(true)">Count as completed</div><div class="log-chip ${r.count ? '' : 'on'}" id="rc-no" role="button" tabindex="0" onclick="runCount(false)">Count as skipped</div></div>
+      <div class="run-actions"><button class="btn-primary" onclick="runSave()">SAVE SESSION →</button></div>`;
+  }
+}
+function runBegin(){ runSetStep(0); }
+function runSetStep(i){ const t = run.tasks[i]; run.i = i; run.screen = 'step'; run.total = t.minutes ? t.minutes * 60 : 0; run.remaining = run.total; run.running = false; run.phase = null; clearInterval(run.timer); runRender(); }
+function runToggle(){
+  if (!run.running){ run.endAt = Date.now() + run.remaining * 1000; run.running = true; run.timer = setInterval(runTick, 250); }
+  else { run.remaining = Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000)); run.running = false; clearInterval(run.timer); }
+  runRender(); if (run.running) runTick();
+}
+function runTick(){
+  if (!run || !run.running) return;
+  run.remaining = Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000));
+  const te = $('run-time'); if (te) te.textContent = fmtTime(run.remaining);
+  const t = run.tasks[run.i];
+  if (t && t.key === 'breath'){
+    const ph = ((run.total - run.remaining) % 10) < 4 ? 'in' : 'out', pc = $('pacer');
+    if (pc && ph !== run.phase){ run.phase = ph; pc.style.transition = 'transform ' + (ph === 'in' ? 4 : 6) + 's ease-in-out'; pc.style.transform = ph === 'in' ? 'scale(1.4)' : 'scale(1)'; $('pacer-label').textContent = ph === 'in' ? 'IN' : 'OUT'; }
+  }
+  if (run.remaining <= 0) runFinishStep(true, true);
+}
+function runFinishStep(done, auto){
+  clearInterval(run.timer); run.running = false;
+  run.results[run.i] = { key: run.tasks[run.i].key, done };
+  if (auto && navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch(e){} }
+  if (run.i + 1 < run.tasks.length) runSetStep(run.i + 1);
+  else { run.screen = 'post'; run.count = run.results.every(x => x.done); runRender(); }
+}
+function runCount(v){ run.count = v; $('rc-yes').classList.toggle('on', v); $('rc-no').classList.toggle('on', !v); }
+function runSave(){
+  const r = run, done = r.results.filter(x => x.done).length;
+  const e = { completed: r.count, effort: r.effort, pre: r.pre, post: r.post, steps: { done, total: r.tasks.length } };
+  closeRun(false); commitLog(e);
+}
+function closeRun(ask){
+  if (ask && run && !confirm('End the session without saving?')) return;
+  if (run) clearInterval(run.timer);
+  run = null; releaseWakeLock(); $('run-overlay').classList.remove('open');
+}
+
+// ── install hint ──────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('install-card').style.display = 'block'; $('install-text').textContent = 'Install Grounded for one-tap access and offline use.'; $('install-btn').style.display = 'block'; });
+function installApp(){ if (deferredInstall){ deferredInstall.prompt(); deferredInstall = null; $('install-card').style.display = 'none'; } }
+(function(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (ios && !standalone){ $('install-card').style.display = 'block'; $('install-text').textContent = 'On iPhone/iPad: tap Share, then “Add to Home Screen”. Installed copies keep your data longer than a browser tab.'; }
+})();
+
+// ── dev tools (only with ?dev in the URL) ─────────────────
+function toggleDebug(){ const on = !$('debug-panel').classList.contains('open'); $('debug-panel').classList.toggle('open', on); $('debug-toggle').classList.toggle('active', on); }
+function ensureStarted(){ if (!S.startDate){ S.startDate = today(); S.baseline = S.baseline || { restlessness: 5, sleep: 5, energy: 5, tension: 5, activity: 5 }; } }
+function debugShift(n){ ensureStarted(); S.startDate = E.addDaysISO(S.startDate, -n); save(); render(); }
+function debugGoDay(d){ ensureStarted(); S.startDate = E.addDaysISO(today(), -(d - 1)); save(); render(); }
+function debugLapse(){ const c = ctx(); S.logs = S.logs.filter(l => l.day < c.day - 5); save(); render(); }
+function debugFill(){ const c = ctx(); for (let d = 3; d < Math.min(c.cd, 43); d++) if (!S.logs.some(l => l.day === d)) S.logs.push({ day: d, date: E.addDaysISO(S.startDate, d - 1), completed: true, effort: 6, pre: 4, post: 6, ts: Date.now() }); S.logs.sort((a, b) => a.day - b.day); save(); render(); }
+
+// ── init ──────────────────────────────────────────────────
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ if (run) requestWakeLock(); checkDayRollover(); } });
+if (apiKey){ $('api-key-input').value = apiKey; showKeyStatus('Key loaded.', true); }
+if (!storageOK) toast('Storage is unavailable in this browser mode — export your data to keep it.');
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('service-worker.js').catch(() => {});
+</script>
+</body>
+</html>
