@@ -346,6 +346,12 @@
 
 <script src="grounded-engine.js"></script>
 <script>
+/* If a file failed to load (usually a partial upload), say so plainly instead of failing silently. */
+if (typeof GroundedEngine === 'undefined') {
+  document.querySelector('.wrap').innerHTML = '<div class="view-title">FILE<br>MISSING.</div><div class="notice">Grounded could not load <b>grounded-engine.js</b>. Upload every file in the Grounded folder together (index.html, grounded-engine.js, manifest.json, service-worker.js and the three icon images), keep them in the same folder, then reload.<br><br>If you installed the app before, clear its site data or reinstall.</div>';
+}
+</script>
+<script>
 (function(){ if (/(^|[?&#])dev\b/.test(location.search + location.hash)) document.body.classList.add('dev'); })();
 
 const E = GroundedEngine;
